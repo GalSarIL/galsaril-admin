@@ -1,8 +1,10 @@
 import { getJSON } from '../api.js';
 
 const CDN_CHARTJS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
+let chart = null;
 
 export async function renderOverview(el) {
+  if (chart) { chart.destroy(); chart = null; }
   const data = await getJSON('/analytics/overview?days=30');
 
   const todayDelta = data.yesterday.pageViews > 0
@@ -52,7 +54,7 @@ export async function renderOverview(el) {
   const pvData  = data.daily.map(d => d.pv);
   const sesData = data.daily.map(d => d.sessions);
 
-  new Chart(document.getElementById('traffic-chart'), {
+  chart = new Chart(document.getElementById('traffic-chart'), {
     type: 'line',
     data: {
       labels,

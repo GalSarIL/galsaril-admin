@@ -15,6 +15,9 @@ const pages = {
   settings:   renderSettings,
 };
 
+const refreshIntervals = { overview: 30_000, monitor: 60_000 };
+let refreshTimer = null;
+
 const container = document.getElementById('page-container');
 const navItems  = document.querySelectorAll('.nav-item[data-page]');
 
@@ -34,6 +37,8 @@ function renderNotFound(path) {
 }
 
 async function navigate(path, pushState = true) {
+  if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+
   const page = pageFromPath(path);
 
   if (!page) {
@@ -49,6 +54,8 @@ async function navigate(path, pushState = true) {
 
   try {
     await pages[page](container);
+    const interval = refreshIntervals[page];
+    if (interval) refreshTimer = setInterval(() => pages[page](container), interval);
   } catch (err) {
     container.innerHTML = `<div style="padding:40px;color:var(--red)">${err.message}</div>`;
   }
