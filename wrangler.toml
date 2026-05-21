@@ -1,0 +1,5 @@
+name = "galsaril-admin"
+pages_build_output_dir = "./site/"
+
+# Custom domain: admin.galsaril.com
+# Set in Cloudflare Pages dashboard → Custom domains
