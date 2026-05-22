@@ -4,7 +4,7 @@ pipeline {
     environment {
         CLOUDFLARE_API_TOKEN  = credentials('cloudflare-api-token')
         CLOUDFLARE_ACCOUNT_ID = credentials('cloudflare-account-id')
-        SLACK_WEBHOOK         = credentials('slack-webhook')
+        SLACK_BOT_TOKEN       = credentials('slack-bot-token')
     }
 
     triggers {
@@ -34,7 +34,17 @@ pipeline {
     }
 
     post {
-        success { sh """curl -s -X POST "${SLACK_WEBHOOK}" -H "Content-Type: application/json" --data '{"text":":white_check_mark: *admin-deploy* passed — admin.galsaril.com is live."}'""" }
-        failure { sh """curl -s -X POST "${SLACK_WEBHOOK}" -H "Content-Type: application/json" --data '{"text":":red_circle: *admin-deploy* FAILED — check Jenkins: http://localhost:8081/job/admin-deploy/"}'""" }
+        success {
+            script {
+                def channel = env.BRANCH_NAME == 'main' ? 'jenkins-prod' : 'jenkins-dev'
+                sh """curl -s -X POST "https://slack.com/api/chat.postMessage" -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" -H "Content-Type: application/json" --data '{"channel":"${channel}","text":":white_check_mark: *admin-deploy* passed — admin.galsaril.com is live."}'"""
+            }
+        }
+        failure {
+            script {
+                def channel = env.BRANCH_NAME == 'main' ? 'jenkins-prod' : 'jenkins-dev'
+                sh """curl -s -X POST "https://slack.com/api/chat.postMessage" -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" -H "Content-Type: application/json" --data '{"channel":"${channel}","text":":red_circle: *admin-deploy* FAILED — check Jenkins: http://localhost:8081/job/admin-deploy/"}'"""
+            }
+        }
     }
 }
