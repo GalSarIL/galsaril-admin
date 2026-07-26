@@ -1,46 +1,37 @@
 # galsaril-admin — Admin Dashboard
 
-Cloudflare Pages SPA at `admin.galsaril.com`. Displays portfolio analytics, uptime monitoring, and allows password management. Talks exclusively to `api.galsaril.com`.
+Cloudflare Pages SPA at `admin.galsaril.com`. Vanilla JS ES modules, no build step. Talks exclusively to `api.galsaril.com`. Protected by JWT auth with httpOnly refresh cookie. Charts via Chart.js (CDN, loaded once per session).
 
 ## Pages
 
-| Route | Page | Key content |
-|-------|------|-------------|
-| `/` or `/#overview` | Overview | 30-day sparkline (Chart.js), today vs yesterday, active sessions |
-| `/#geo` | Geo & Devices | Top 15 countries, device breakdown, browser breakdown |
-| `/#referrers` | Referrers | Traffic sources with bar chart |
-| `/#engagement` | Engagement | Section scroll views, contact click counts |
-| `/#monitor` | Monitor | Uptime %, last 50 uptime ticks, p95 latency, recent check log |
-| `/#settings` | Settings | Change password (min 12 chars, current pw verification) |
+| Route | File | Key widgets / data source |
+|-------|------|--------------------------|
+| `/overview` | `pages/overview.js` | 30-day sparkline (Chart.js), today vs yesterday PV + sessions, active now (last 5 min), all-time total — `GET /analytics/overview` |
+| `/geo` | `pages/geo.js` | Top 15 countries table, device/browser breakdown — `GET /analytics/geo` |
+| `/referrers` | `pages/referrers.js` | Traffic sources with bar chart — `GET /analytics/referrers` |
+| `/engagement` | `pages/engagement.js` | Section scroll view counts, contact click breakdown — `GET /analytics/engagement` |
+| `/monitor` | `pages/monitor.js` | Uptime % (30d), last 50 uptime ticks, p95 latency, recent check table — `GET /monitor/status` |
+| `/settings` | `pages/settings.js` | Change password (min 12 chars, requires current password) — `POST /auth/settings/password` |
 
-## Auth Flow
+Overview auto-refreshes every 30s. Monitor auto-refreshes every 60s.
 
-1. On load: `tryRefresh()` — POST `/auth/refresh` with `credentials: 'include'` to exchange refresh cookie for access token
-2. If refresh fails: show login form
-3. All API calls include `Authorization: Bearer <accessToken>` header (in-memory only, never localStorage)
-4. On 401: auto-retry after refresh, then dispatch `auth:expired` → redirect to login
+## Auth Flow (client-side)
 
-## Tech
+1. On load: `tryRefresh()` — POST `/auth/refresh` with `credentials: 'include'` to exchange httpOnly cookie for access token (stored in JS memory, never localStorage)
+2. If refresh fails: show login form → POST `/auth/login` → store access token in memory
+3. All API calls inject `Authorization: Bearer <accessToken>` header via `api.js` fetch wrapper
+4. On 401 response: auto-retry after one refresh attempt; on second failure dispatch `auth:expired` → show login
 
-- Vanilla JS ES modules (no bundler, no framework)
-- Chart.js loaded from CDN (lazy, loaded once per session)
-- SPA routing via History API; `_redirects` catches all paths → `/index.html 200`
-- Dark theme: `--bg-primary: #06060f`, `--cyan: #00d4ff`, `--purple: #7b2ff7`
+## API Dependencies
 
-## Dev
-
-Open `site/index.html` in browser directly, or serve with any static server:
-
-```bash
-npx serve site/
-```
-
-The API base URL is hardcoded to `https://api.galsaril.com`. For local testing point your `/etc/hosts` or use `wrangler dev` for the Worker.
-
-## Deploy
-
-```bash
-npx wrangler pages deploy site/ --project-name=galsaril-admin
-```
-
-Or via Jenkins `admin-deploy` job.
+| Endpoint | Used by | Notes |
+|----------|---------|-------|
+| `POST /auth/login` | `auth.js` | Returns `{ accessToken, username }`, sets refresh cookie |
+| `POST /auth/refresh` | `auth.js` | Called on load and on 401 retry |
+| `DELETE /auth/logout` | `auth.js` | Clears cookie server-side |
+| `GET /analytics/overview` | overview.js | Accepts `?days=30` query param |
+| `GET /analytics/geo` | geo.js | Accepts `?days=N` |
+| `GET /analytics/referrers` | referrers.js | Accepts `?days=N` |
+| `GET /analytics/engagement` | engagement.js | Accepts `?days=N` |
+| `GET /monitor/status` | monitor.js | Returns last 50 checks, 30d uptime %, p95 |
+| `POST /auth/settings/password` | settings.js | Requires JWT + current password |
