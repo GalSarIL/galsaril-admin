@@ -283,6 +283,9 @@ body {
   display: inline-block;
   width: 8px; height: 8px;
   border-radius: 50%; margin-right: 6px;
+  /* Unmodified = state unknown (e.g. a site with no monitor checks yet).
+     Without this the dot renders invisible against the dark background. */
+  background: var(--text-muted);
 }
 .status-dot.ok  { background: var(--green); box-shadow: 0 0 6px var(--green); }
 .status-dot.err { background: var(--red);   box-shadow: 0 0 6px var(--red); }
