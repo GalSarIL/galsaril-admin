@@ -1,4 +1,5 @@
 import { getJSON } from '../api.js';
+import { renderSiteFilter } from '../site-filter.js';
 
 const SOURCE_ICONS = { 'Direct':'→','linkedin.com':'in','github.com':'gh','google.com':'G','twitter.com':'tw','youtube.com':'yt' };
 
@@ -29,4 +30,6 @@ export async function renderReferrers(el) {
       ${rows || '<div style="color:var(--text-muted);font-size:0.84rem">No data yet</div>'}
     </div>
   `;
+
+  await renderSiteFilter(el.querySelector('.page-header'));
 }

@@ -1,4 +1,5 @@
 import { getJSON } from '../api.js';
+import { renderSiteFilter } from '../site-filter.js';
 
 export async function renderEngagement(el) {
   const data = await getJSON('/analytics/engagement?days=30');
@@ -16,6 +17,10 @@ export async function renderEngagement(el) {
   const contactRows = contactEntries.map(([target, count]) => `
     <tr><td>${target}</td><td>${count}</td></tr>
   `).join('') || '<tr><td colspan="2" style="color:var(--text-muted)">No clicks yet</td></tr>';
+
+  const pathRows = (data.topPaths || []).map(p => `
+    <tr><td style="font-family:var(--mono)">${p.path}</td><td>${p.views}</td></tr>
+  `).join('') || '<tr><td colspan="2" style="color:var(--text-muted)">No page views yet</td></tr>';
 
   el.innerHTML = `
     <div class="page-header">
@@ -36,5 +41,15 @@ export async function renderEngagement(el) {
         </table>
       </div>
     </div>
+
+    <div class="panel">
+      <div class="panel-title">Top Paths</div>
+      <table class="data-table">
+        <thead><tr><th>Path</th><th>Views</th></tr></thead>
+        <tbody>${pathRows}</tbody>
+      </table>
+    </div>
   `;
+
+  await renderSiteFilter(el.querySelector('.page-header'));
 }
