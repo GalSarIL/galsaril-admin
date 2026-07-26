@@ -5,12 +5,27 @@ export async function renderMonitor(el) {
   const data = await getJSON('/monitor/status');
   const sites = data.sites || [];
 
-  const allUp = sites.length > 0 && sites.every(s => s.lastCheck?.ok === 1);
-  const downCount = sites.filter(s => s.lastCheck && s.lastCheck.ok !== 1).length;
+  const upCount      = sites.filter(s => s.lastCheck?.ok === 1).length;
+  const downCount    = sites.filter(s => s.lastCheck && s.lastCheck.ok !== 1).length;
+  const unknownCount = sites.filter(s => !s.lastCheck).length;
+
+  let statusColor = 'var(--green)';
+  let statusText  = 'All sites UP';
+  if (sites.length === 0) {
+    statusColor = 'var(--red)';
+    statusText  = '0 site(s) DOWN';
+  } else if (downCount > 0) {
+    statusColor = 'var(--red)';
+    statusText  = `${downCount} site(s) DOWN`;
+  } else if (unknownCount > 0) {
+    statusColor = 'var(--text-muted)';
+    statusText  = `${upCount} UP · ${unknownCount} not yet checked`;
+  }
 
   const cards = sites.map(s => {
     const last = s.lastCheck;
     const ok = last?.ok === 1;
+    const dotClass = !last ? '' : ok ? 'ok' : 'err';
     const ticks = (s.recentChecks || []).slice(0, 50).reverse().map(c => `
       <div class="uptime-tick ${c.ok ? '' : 'fail'}" title="${new Date(c.ts).toLocaleString()} · ${c.latency_ms}ms · HTTP ${c.status_code}"></div>
     `).join('') || '<span style="color:var(--text-muted)">No checks yet</span>';
@@ -18,7 +33,7 @@ export async function renderMonitor(el) {
     return `
       <div class="panel">
         <div class="panel-title">
-          <span class="status-dot ${ok ? 'ok' : 'err'}"></span>${s.label}
+          <span class="status-dot ${dotClass}"></span>${s.label}
           <span style="color:var(--text-muted);font-family:var(--mono);font-size:0.78rem;font-weight:400"> ${s.url.replace('https://', '')}</span>
         </div>
         <div class="stats-row">
@@ -44,7 +59,7 @@ export async function renderMonitor(el) {
   el.innerHTML = `
     <div class="page-header">
       <h1 class="page-title">Monitor</h1>
-      <p class="page-subtitle">Uptime checks every 15 minutes · <strong style="color:${allUp ? 'var(--green)' : 'var(--red)'}">${allUp ? 'All sites UP' : downCount + ' site(s) DOWN'}</strong></p>
+      <p class="page-subtitle">Uptime checks every 15 minutes · <strong style="color:${statusColor}">${statusText}</strong></p>
     </div>
     ${cards}
   `;
