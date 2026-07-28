@@ -1,4 +1,5 @@
 import { getJSON } from '../api.js';
+import { renderSiteFilter } from '../site-filter.js';
 
 const COUNTRY_NAMES = { IL:'Israel',US:'United States',GB:'United Kingdom',DE:'Germany',FR:'France',NL:'Netherlands',CA:'Canada',AU:'Australia',IN:'India',BR:'Brazil',SG:'Singapore',JP:'Japan',KR:'South Korea',RU:'Russia',PL:'Poland',UA:'Ukraine',SE:'Sweden',NO:'Norway',DK:'Denmark',FI:'Finland',CH:'Switzerland',AT:'Austria',BE:'Belgium',ES:'Spain',IT:'Italy',PT:'Portugal',CZ:'Czech Republic',HU:'Hungary',RO:'Romania',TR:'Turkey',AE:'UAE',SA:'Saudi Arabia',ZA:'South Africa',NG:'Nigeria',EG:'Egypt',MX:'Mexico',AR:'Argentina',CL:'Chile',CO:'Colombia',ID:'Indonesia',TH:'Thailand',VN:'Vietnam',PH:'Philippines',MY:'Malaysia',HK:'Hong Kong',TW:'Taiwan' };
 
@@ -42,6 +43,8 @@ export async function renderGeo(el) {
       </table>
     </div>
   `;
+
+  await renderSiteFilter(el.querySelector('.page-header'));
 }
 
 function bars(rows, key) {

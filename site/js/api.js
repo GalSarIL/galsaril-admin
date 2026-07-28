@@ -1,3 +1,5 @@
+import { siteQuery } from './site-state.js';
+
 const API = location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://api.galsaril.com';
 
 let _accessToken = null;
@@ -62,9 +64,17 @@ export async function logout() {
 }
 
 export async function getJSON(path) {
-  const res = await request(path);
+  const res = await request(withSite(path));
   if (!res.ok) throw new Error(`API error ${res.status}`);
   return res.json();
+}
+
+// /analytics/* and /monitor/* are site-scoped; /analytics/sites is the registry itself.
+function withSite(path) {
+  if (path === '/analytics/sites') return path;
+  if (!/^\/(analytics|monitor)\//.test(path)) return path;
+  if (path.includes('site=')) return path;
+  return path + (path.includes('?') ? '&' : '?') + siteQuery();
 }
 
 export async function postJSON(path, body) {

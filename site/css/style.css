@@ -283,6 +283,9 @@ body {
   display: inline-block;
   width: 8px; height: 8px;
   border-radius: 50%; margin-right: 6px;
+  /* Unmodified = state unknown (e.g. a site with no monitor checks yet).
+     Without this the dot renders invisible against the dark background. */
+  background: var(--text-muted);
 }
 .status-dot.ok  { background: var(--green); box-shadow: 0 0 6px var(--green); }
 .status-dot.err { background: var(--red);   box-shadow: 0 0 6px var(--red); }
@@ -360,3 +363,17 @@ body {
   .main-content { margin-left: 0; margin-bottom: 60px; padding: 20px 16px; }
   .two-col, .three-col { grid-template-columns: 1fr; }
 }
+
+/* Site switcher */
+.site-filter { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.site-filter label {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); font-family: var(--mono);
+}
+.site-filter select {
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 6px;
+  padding: 6px 10px; font-family: var(--mono); font-size: 0.82rem;
+  cursor: pointer; min-width: 200px;
+}
+.site-filter select:focus { outline: none; border-color: var(--cyan); }

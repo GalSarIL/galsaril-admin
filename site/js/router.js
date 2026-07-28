@@ -42,13 +42,13 @@ async function navigate(path, pushState = true) {
   const page = pageFromPath(path);
 
   if (!page) {
-    if (pushState) history.pushState({}, '', path);
+    if (pushState) history.pushState({}, '', path + location.search);
     navItems.forEach(el => el.classList.remove('active'));
     renderNotFound(path);
     return;
   }
 
-  if (pushState) history.pushState({}, '', '/' + page);
+  if (pushState) history.pushState({}, '', '/' + page + location.search);
   navItems.forEach(el => el.classList.toggle('active', el.dataset.page === page));
   container.innerHTML = '<div style="padding:40px;color:var(--text-muted);font-family:var(--mono)">Loading...</div>';
 
@@ -93,3 +93,6 @@ new MutationObserver(() => {
     navigate(location.pathname, false);
   }
 }).observe(dashboardEl, { attributes: true, attributeFilter: ['class'] });
+
+// Re-render the current page when the site selection changes
+window.addEventListener('site:change', () => navigate(location.pathname, false));

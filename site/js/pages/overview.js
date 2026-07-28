@@ -1,4 +1,5 @@
 import { getJSON } from '../api.js';
+import { renderSiteFilter } from '../site-filter.js';
 
 const CDN_CHARTJS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
 let chart = null;
@@ -12,6 +13,20 @@ export async function renderOverview(el) {
     : null;
   const deltaClass = todayDelta === null ? '' : todayDelta >= 0 ? 'up' : 'down';
   const deltaText  = todayDelta === null ? '' : `${todayDelta >= 0 ? '+' : ''}${todayDelta}% vs yesterday`;
+
+  const bySite = data.bySite || [];
+  const siteMax = Math.max(...bySite.map(s => s.pageViews), 1);
+  const bySitePanel = bySite.length > 1 ? `
+    <div class="panel">
+      <div class="panel-title">By site — last 30 days</div>
+      ${bySite.map(s => `
+        <div class="bar-row">
+          <div class="bar-label">${s.label}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(s.pageViews / siteMax * 100)}%"></div></div>
+          <div class="bar-count">${fmt(s.pageViews)} pv · ${fmt(s.sessions)} ses</div>
+        </div>
+      `).join('')}
+    </div>` : '';
 
   el.innerHTML = `
     <div class="page-header">
@@ -46,7 +61,10 @@ export async function renderOverview(el) {
       <div class="panel-title">Traffic — last 30 days</div>
       <div class="chart-wrap"><canvas id="traffic-chart"></canvas></div>
     </div>
+    ${bySitePanel}
   `;
+
+  await renderSiteFilter(el.querySelector('.page-header'));
 
   await loadChartJS();
 
