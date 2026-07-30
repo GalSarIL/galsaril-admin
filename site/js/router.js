@@ -32,8 +32,12 @@ function renderNotFound(path) {
       <div style="font-size:4rem;font-weight:700;color:var(--cyan);font-family:var(--mono)">404</div>
       <div style="margin-top:12px;font-size:1.1rem;color:var(--text-primary)">Page not found</div>
       <div style="margin-top:8px;font-size:0.85rem;color:var(--text-muted);font-family:var(--mono)">${path}</div>
-      <a href="/overview" style="display:inline-block;margin-top:24px;color:var(--cyan);font-size:0.9rem" onclick="event.preventDefault();navigate('/overview')">← Back to overview</a>
+      <a href="/overview" id="notfound-home" style="display:inline-block;margin-top:24px;color:var(--cyan);font-size:0.9rem">← Back to overview</a>
     </div>`;
+  container.querySelector('#notfound-home').addEventListener('click', (e) => {
+    e.preventDefault();
+    navigate('/overview');
+  });
 }
 
 async function navigate(path, pushState = true) {
