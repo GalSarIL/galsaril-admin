@@ -5,6 +5,7 @@ import { renderReferrers }  from './pages/referrers.js';
 import { renderEngagement } from './pages/engagement.js';
 import { renderMonitor }    from './pages/monitor.js';
 import { renderSettings }   from './pages/settings.js';
+import { esc }              from './esc.js';
 
 const pages = {
   overview:   renderOverview,
@@ -31,7 +32,7 @@ function renderNotFound(path) {
     <div style="padding:60px 40px;text-align:center">
       <div style="font-size:4rem;font-weight:700;color:var(--cyan);font-family:var(--mono)">404</div>
       <div style="margin-top:12px;font-size:1.1rem;color:var(--text-primary)">Page not found</div>
-      <div style="margin-top:8px;font-size:0.85rem;color:var(--text-muted);font-family:var(--mono)">${path}</div>
+      <div style="margin-top:8px;font-size:0.85rem;color:var(--text-muted);font-family:var(--mono)">${esc(path)}</div>
       <a href="/overview" id="notfound-home" style="display:inline-block;margin-top:24px;color:var(--cyan);font-size:0.9rem">← Back to overview</a>
     </div>`;
   container.querySelector('#notfound-home').addEventListener('click', (e) => {
@@ -61,7 +62,7 @@ async function navigate(path, pushState = true) {
     const interval = refreshIntervals[page];
     if (interval) refreshTimer = setInterval(() => pages[page](container), interval);
   } catch (err) {
-    container.innerHTML = `<div style="padding:40px;color:var(--red)">${err.message}</div>`;
+    container.innerHTML = `<div style="padding:40px;color:var(--red)">${esc(err.message)}</div>`;
   }
 }
 

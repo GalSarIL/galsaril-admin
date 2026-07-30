@@ -8,6 +8,15 @@ survives reload/copy-paste, and fires a `site:change` event that re-renders the 
 preserves `?site=` across navigation, and `api.js` auto-appends it to every `/analytics/*` and
 `/monitor/*` request.
 
+`site/_headers` ships the response headers CF Pages serves: a CSP plus `X-Content-Type-Options`,
+`Referrer-Policy` and `Permissions-Policy`. The CSP allows exactly four external origins —
+`cdn.jsdelivr.net` (Chart.js), `fonts.googleapis.com`, `fonts.gstatic.com`, `api.galsaril.com` — and
+grants `script-src` neither `'unsafe-inline'` nor `'unsafe-eval'`: no inline `<script>`, no `onclick=`
+attributes, no `eval`. `style-src` keeps `'unsafe-inline'` because the pages build `style="..."` attrs in
+JS. Anything interpolated into `innerHTML` runs through `esc()` from `js/esc.js` — `/track` accepts
+free-form `path` and `props` from any client that can set an `Origin` header, so analytics data is
+untrusted input.
+
 ## Pages
 
 | Route | File | Key widgets / data source |

@@ -1,11 +1,6 @@
 import { getJSON } from '../api.js';
 import { renderSiteFilter } from '../site-filter.js';
-
-// API data is attacker-controllable: /track accepts free-form path and props
-// from anyone who can set an Origin header. Never interpolate it raw.
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-));
+import { esc } from '../esc.js';
 
 export async function renderEngagement(el) {
   const data = await getJSON('/analytics/engagement?days=30');
